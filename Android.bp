@@ -152,10 +152,27 @@ cc_prebuilt_library_shared {
     prefer: true,
 }
 
+// Swaps in the classes.dex with the Android 13 fixes, see patches/0021 in the device repo
+genrule {
+    name: "MiuiCamera_android13",
+    srcs: [
+        "android13/classes.dex",
+        "proprietary/system/priv-app/MiuiCamera/MiuiCamera.apk",
+    ],
+    tools: [
+        "merge_zips",
+        "soong_zip",
+    ],
+    cmd: "$(location soong_zip) -o $(genDir)/dex.zip -L 0 -j -f $(location android13/classes.dex) && " +
+        "$(location merge_zips) -ignore-duplicates $(out) $(genDir)/dex.zip " +
+        "$(location proprietary/system/priv-app/MiuiCamera/MiuiCamera.apk)",
+    out: ["MiuiCamera_android13.apk"],
+}
+
 android_app_import {
     name: "MiuiCamera",
     owner: "xiaomi",
-    apk: "proprietary/system/priv-app/MiuiCamera/MiuiCamera.apk",
+    apk: ":MiuiCamera_android13",
     overrides: [
         "Aperture",
         "Snap",
